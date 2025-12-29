@@ -210,8 +210,10 @@ class EventBuilder
 
         $identity = [
             'email' => $customer ? $customer->email : null,
-            'phone' => null,
-            'ps_customer_id' => $customer ? $customer->id : null,
+            'phone' => $customer ? $customer->phone : null,
+            'first_name' => $customer ? $customer->firstname : null,
+            'last_name' => $customer ? $customer->lastname : null,
+            'customer_id' => $customer ? $customer->id : null,
             'external_ids' => $externalIds,
         ];
 
@@ -222,18 +224,17 @@ class EventBuilder
         $context = $this->getContext();
 
         return [
+            'spec_version' => '1.0.1',
             'source' => 'prestashop',
             'source_version' => \Ps_Esauti::VERSION,
+            'event_name' => $eventType,
+            'event_id' => $eventId,
+            'occurred_at' => date('c'),
             'store' => [
                 'store_id' => 'ps-shop-' . $this->context->shop->id,
                 'store_url' => $shopUrl,
                 'currency' => $currency->iso_code,
                 'timezone' => $timezone ?: 'UTC',
-            ],
-            'event' => [
-                'type' => $eventType,
-                'id' => $eventId,
-                'occurred_at' => date('c'),
             ],
             'identity' => $identity,
             'consent' => $consent,

@@ -321,6 +321,11 @@ class Ps_Esauti extends Module
             $output .= $this->resendFailedEvents();
         }
 
+        // Handle manual queue processing
+        if (Tools::isSubmit('processQueue')) {
+            $output .= $this->processQueueManually();
+        }
+
         // Display stats
         $output .= $this->displayStats();
 
@@ -397,6 +402,29 @@ class Ps_Esauti extends Module
             return $this->displayConfirmation(sprintf($this->l('%d events marked for retry.'), $count));
         } catch (Exception $e) {
             return $this->displayError($this->l('Error: ') . $e->getMessage());
+        }
+    }
+
+    /**
+     * Process queue manually
+     */
+    protected function processQueueManually()
+    {
+        try {
+            if (!$this->isConfigured()) {
+                return $this->displayError($this->l('Module not configured. Please configure eSauti connection first.'));
+            }
+
+            $dispatcher = new \PsEsauti\Service\Dispatcher($this);
+            $processed = $dispatcher->processQueue();
+
+            if ($processed > 0) {
+                return $this->displayConfirmation(sprintf($this->l('%d event(s) processed successfully.'), $processed));
+            } else {
+                return $this->displayWarning($this->l('No pending events to process.'));
+            }
+        } catch (Exception $e) {
+            return $this->displayError($this->l('Error processing queue: ') . $e->getMessage());
         }
     }
 
@@ -661,6 +689,13 @@ class Ps_Esauti extends Module
                         'icon' => 'process-icon-refresh',
                         'name' => 'testConnection',
                         'class' => 'btn btn-default pull-right',
+                    ],
+                    [
+                        'type' => 'submit',
+                        'title' => $this->l('Process Queue Now'),
+                        'icon' => 'process-icon-next',
+                        'name' => 'processQueue',
+                        'class' => 'btn btn-info pull-right',
                     ],
                     [
                         'type' => 'submit',

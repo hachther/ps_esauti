@@ -22,8 +22,8 @@ class QueueRepository
      */
     public function enqueue(array $event)
     {
-        $eventId = $event['event']['id'];
-        $eventType = $event['event']['type'];
+        $eventId = $event['event_id'];
+        $eventType = $event['event_name'];
         $payload = json_encode($event);
 
         $data = [

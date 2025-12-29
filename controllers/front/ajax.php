@@ -143,18 +143,17 @@ class Ps_EsautiAjaxModuleFrontController extends ModuleFrontController
         }
 
         return [
+            'spec_version' => '1.0.0',
             'source' => 'prestashop',
             'source_version' => Ps_Esauti::VERSION,
+            'event_name' => $eventType,
+            'event_id' => $eventId,
+            'occurred_at' => date('c'),
             'store' => [
                 'store_id' => 'ps-shop-' . $this->context->shop->id,
                 'store_url' => $shopUrl,
                 'currency' => $currency->iso_code,
                 'timezone' => $timezone ?: 'UTC',
-            ],
-            'event' => [
-                'type' => $eventType,
-                'id' => $eventId,
-                'occurred_at' => date('c'),
             ],
             'identity' => $identity,
             'consent' => $consent,
