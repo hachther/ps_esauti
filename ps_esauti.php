@@ -180,7 +180,7 @@ class Ps_Esauti extends Module
         $configs = [
             'ESAUTI_BASE_URL' => '',
             'ESAUTI_AUTH_MODE' => 'bearer',
-            'ESAUTI_BEARER_TOKEN' => '',
+            'ESAUTI_API_KEY' => '',
             'ESAUTI_ENABLED' => '0',
             'ESAUTI_ORDER_EVENTS' => '1',
             'ESAUTI_CUSTOMER_EVENTS' => '1',
@@ -276,7 +276,7 @@ class Ps_Esauti extends Module
     {
         return $this->getConfigValue('ESAUTI_ENABLED') == '1' &&
                !empty($this->getConfigValue('ESAUTI_BASE_URL')) &&
-               !empty($this->getConfigValue('ESAUTI_BEARER_TOKEN'));
+               !empty($this->getConfigValue('ESAUTI_API_KEY'));
     }
 
     /**
@@ -321,7 +321,7 @@ class Ps_Esauti extends Module
         $form_values = [
             'ESAUTI_BASE_URL',
             'ESAUTI_AUTH_MODE',
-            'ESAUTI_BEARER_TOKEN',
+            'ESAUTI_API_KEY',
             'ESAUTI_ENABLED',
             'ESAUTI_ORDER_EVENTS',
             'ESAUTI_CUSTOMER_EVENTS',
@@ -447,23 +447,23 @@ class Ps_Esauti extends Module
                         'required' => true,
                         'desc' => $this->l('The base URL of your eSauti instance (e.g., https://esauti.example.com)'),
                     ],
-                    [
-                        'type' => 'select',
-                        'label' => $this->l('Authentication Mode'),
-                        'name' => self::CONFIG_PREFIX . 'ESAUTI_AUTH_MODE',
-                        'options' => [
-                            'query' => [
-                                ['id' => 'bearer', 'name' => $this->l('Bearer Token')],
-                                ['id' => 'oauth2', 'name' => $this->l('OAuth2 (Coming Soon)')],
-                            ],
-                            'id' => 'id',
-                            'name' => 'name',
-                        ],
-                    ],
+//                    [
+//                        'type' => 'select',
+//                        'label' => $this->l('Authentication Mode'),
+//                        'name' => self::CONFIG_PREFIX . 'ESAUTI_AUTH_MODE',
+//                        'options' => [
+//                            'query' => [
+//                                ['id' => 'bearer', 'name' => $this->l('Bearer Token')],
+//                                ['id' => 'oauth2', 'name' => $this->l('OAuth2 (Coming Soon)')],
+//                            ],
+//                            'id' => 'id',
+//                            'name' => 'name',
+//                        ],
+//                    ],
                     [
                         'type' => 'text',
                         'label' => $this->l('Bearer Token'),
-                        'name' => self::CONFIG_PREFIX . 'ESAUTI_BEARER_TOKEN',
+                        'name' => self::CONFIG_PREFIX . 'ESAUTI_API_KEY',
                         'size' => 50,
                         'required' => true,
                         'desc' => $this->l('Your eSauti integration token'),
@@ -661,7 +661,7 @@ class Ps_Esauti extends Module
         $configs = [
             'ESAUTI_BASE_URL',
             'ESAUTI_AUTH_MODE',
-            'ESAUTI_BEARER_TOKEN',
+            'ESAUTI_API_KEY',
             'ESAUTI_ENABLED',
             'ESAUTI_ORDER_EVENTS',
             'ESAUTI_CUSTOMER_EVENTS',

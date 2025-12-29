@@ -126,7 +126,7 @@ class Dispatcher
     public function sendEvent(array $payload)
     {
         $baseUrl = rtrim($this->module->getConfigValue('ESAUTI_BASE_URL'), '/');
-        $token = $this->module->getConfigValue('ESAUTI_BEARER_TOKEN');
+        $token = $this->module->getConfigValue('ESAUTI_API_KEY');
         $endpoint = $baseUrl . '/api/integrations/prestashop/events';
 
         try {
@@ -180,7 +180,7 @@ class Dispatcher
     public function testConnection()
     {
         $baseUrl = rtrim($this->module->getConfigValue('ESAUTI_BASE_URL'), '/');
-        $token = $this->module->getConfigValue('ESAUTI_BEARER_TOKEN');
+        $token = $this->module->getConfigValue('ESAUTI_API_KEY');
 
         if (empty($baseUrl) || empty($token)) {
             return [
@@ -190,12 +190,12 @@ class Dispatcher
         }
 
         // Try to hit a test endpoint or the events endpoint with a test payload
-        $endpoint = $baseUrl . '/api/integrations/prestashop/test';
+        $endpoint = $baseUrl . '/api/v1/inbound/ping';
 
         try {
             $response = $this->httpClient->get($endpoint, [
                 'headers' => [
-                    'Authorization' => 'Bearer ' . $token,
+                    'X-eSauti-Api-Key' => $token,
                     'X-eSauti-Source' => 'prestashop',
                 ],
                 'timeout' => 10,

@@ -232,7 +232,7 @@ All configuration is stored in PrestaShop's `ps_configuration` table with the pr
 
 - `ESAUTI_BASE_URL`: eSauti instance URL
 - `ESAUTI_AUTH_MODE`: Authentication mode (bearer)
-- `ESAUTI_BEARER_TOKEN`: Integration token
+- `ESAUTI_API_KEY`: Integration token
 - `ESAUTI_ENABLED`: Master enable/disable (0/1)
 
 ### Data & Tracking

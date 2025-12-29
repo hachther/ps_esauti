@@ -1,4 +1,4 @@
-/<?php
+<?php
 /**
  * eSauti Queue Repository
  * Manages event queue storage and retrieval
