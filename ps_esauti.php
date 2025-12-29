@@ -185,9 +185,9 @@ class Ps_Esauti extends Module
             'ESAUTI_ORDER_EVENTS' => '1',
             'ESAUTI_CUSTOMER_EVENTS' => '1',
             'ESAUTI_CART_EVENTS' => '1',
-            'ESAUTI_BROWSE_EVENTS' => '0',
+            'ESAUTI_BROWSE_EVENTS' => '1',
             'ESAUTI_INCLUDE_CATEGORIES' => '1',
-            'ESAUTI_IP_HANDLING' => 'hash', // never, hash, store
+            'ESAUTI_IP_HANDLING' => 'store', // never, hash, store
             'ESAUTI_REQUIRE_CONSENT_MARKETING' => '1',
             'ESAUTI_REQUIRE_CONSENT_ANALYTICS' => '1',
             'ESAUTI_DEFAULT_CONSENT' => '0',
