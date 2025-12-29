@@ -212,12 +212,32 @@ class Ps_Esauti extends Module
      */
     protected function uninstallConfig()
     {
-        $configs = Configuration::getMultiple();
-        foreach ($configs as $key => $value) {
-            if (strpos($key, self::CONFIG_PREFIX) === 0) {
-                Configuration::deleteByName($key);
-            }
+        $configs = [
+            'ESAUTI_BASE_URL',
+            'ESAUTI_AUTH_MODE',
+            'ESAUTI_API_KEY',
+            'ESAUTI_ENABLED',
+            'ESAUTI_ORDER_EVENTS',
+            'ESAUTI_CUSTOMER_EVENTS',
+            'ESAUTI_CART_EVENTS',
+            'ESAUTI_BROWSE_EVENTS',
+            'ESAUTI_INCLUDE_CATEGORIES',
+            'ESAUTI_IP_HANDLING',
+            'ESAUTI_REQUIRE_CONSENT_MARKETING',
+            'ESAUTI_REQUIRE_CONSENT_ANALYTICS',
+            'ESAUTI_DEFAULT_CONSENT',
+            'ESAUTI_RETRY_MAX',
+            'ESAUTI_RETRY_BACKOFF',
+            'ESAUTI_BATCH_SIZE',
+            'ESAUTI_MAX_AGE_DAYS',
+            'ESAUTI_LOG_LEVEL',
+            'CRON_TOKEN',
+        ];
+
+        foreach ($configs as $key) {
+            Configuration::deleteByName(self::CONFIG_PREFIX . $key);
         }
+
         return true;
     }
 
@@ -339,8 +359,10 @@ class Ps_Esauti extends Module
         ];
 
         foreach ($form_values as $key) {
-            $value = Tools::getValue($key);
-            Configuration::updateValue(self::CONFIG_PREFIX . $key, $value);
+            // Form field names include the prefix, so we need to use the full key
+            $fullKey = self::CONFIG_PREFIX . $key;
+            $value = Tools::getValue($fullKey);
+            Configuration::updateValue($fullKey, $value);
         }
 
         return $this->displayConfirmation($this->l('Settings updated successfully.'));

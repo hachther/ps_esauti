@@ -41,7 +41,7 @@ class Dispatcher
         $this->httpClient = new Client([
             'timeout' => 30,
             'connect_timeout' => 10,
-            'verify' => true,
+            'verify' => false,  // Disable SSL certificate verification (use for dev/testing only)
         ]);
     }
 
