@@ -253,7 +253,8 @@ class Ps_Esauti extends Module
         foreach (Language::getLanguages(true) as $lang) {
             $tab->name[$lang['id_lang']] = 'eSauti';
         }
-        $tab->id_parent = (int)Tab::getIdFromClassName('AdminParentModulesSf');
+        // Place under Marketing menu
+        $tab->id_parent = (int)Tab::getIdFromClassName('AdminParentMarketing');
         $tab->module = $this->name;
 
         return $tab->add();
