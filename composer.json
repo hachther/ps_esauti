@@ -1,0 +1,27 @@
+{
+    "name": "prestashop/ps_esauti",
+    "description": "eSauti Marketing Automation for PrestaShop",
+    "type": "prestashop-module",
+    "version": "1.0.0",
+    "license": "Proprietary",
+    "authors": [
+        {
+            "name": "eSauti Team",
+            "email": "support@esauti.com"
+        }
+    ],
+    "require": {
+        "php": ">=8.0",
+        "guzzlehttp/guzzle": "^7.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "PsEsauti\\": "src/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}
+
