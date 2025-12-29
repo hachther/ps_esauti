@@ -227,7 +227,7 @@ class Dispatcher
      */
     protected function checkConsent(array $payload)
     {
-        $eventType = $payload['event']['type'];
+        $eventType = $payload['event_name'];
         $consent = $payload['consent'];
 
         // Determine if this is a marketing or analytics event

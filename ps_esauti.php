@@ -191,11 +191,13 @@ class Ps_Esauti extends Module
             'ESAUTI_REQUIRE_CONSENT_MARKETING' => '1',
             'ESAUTI_REQUIRE_CONSENT_ANALYTICS' => '1',
             'ESAUTI_DEFAULT_CONSENT' => '0',
+            'ESAUTI_REALTIME_SEND' => '1', // real-time sending disabled by default
             'ESAUTI_RETRY_MAX' => '10',
             'ESAUTI_RETRY_BACKOFF' => 'exponential',
             'ESAUTI_BATCH_SIZE' => '20',
             'ESAUTI_MAX_AGE_DAYS' => '7',
             'ESAUTI_LOG_LEVEL' => 'error', // error, warning, info, debug
+            'CRON_LAST_RUN' => '', // timestamp of last cron execution
         ];
 
         foreach ($configs as $key => $value) {
@@ -327,6 +329,9 @@ class Ps_Esauti extends Module
             $output .= $this->processQueueManually();
         }
 
+        // Display cron status
+        $output .= $this->displayCronStatus();
+
         // Display stats
         $output .= $this->displayStats();
 
@@ -358,6 +363,7 @@ class Ps_Esauti extends Module
             'ESAUTI_REQUIRE_CONSENT_MARKETING',
             'ESAUTI_REQUIRE_CONSENT_ANALYTICS',
             'ESAUTI_DEFAULT_CONSENT',
+            'ESAUTI_REALTIME_SEND',
             'ESAUTI_RETRY_MAX',
             'ESAUTI_BATCH_SIZE',
             'ESAUTI_MAX_AGE_DAYS',
@@ -426,6 +432,81 @@ class Ps_Esauti extends Module
             }
         } catch (Exception $e) {
             return $this->displayError($this->l('Error processing queue: ') . $e->getMessage());
+        }
+    }
+
+    /**
+     * Display cron status information
+     */
+    protected function displayCronStatus()
+    {
+        $cronToken = $this->getConfigValue('CRON_TOKEN');
+        if (empty($cronToken)) {
+            $cronToken = md5(uniqid(rand(), true));
+            $this->setConfigValue('CRON_TOKEN', $cronToken);
+        }
+
+        $lastRun = $this->getConfigValue('CRON_LAST_RUN');
+        $realtimeEnabled = (bool)$this->getConfigValue('ESAUTI_REALTIME_SEND');
+
+        $cronUrl = $this->context->shop->getBaseURL(true) . 'modules/ps_esauti/cron.php?token=' . $cronToken;
+
+        // Check if cron is working
+        $cronStatus = 'unknown';
+        $cronMessage = '';
+        $timeSinceLastRun = null;
+
+        if ($realtimeEnabled) {
+            $cronStatus = 'not_needed';
+            $cronMessage = $this->l('Real-time sending is enabled. Cron job is not required but can still be used for retrying failed events.');
+        } elseif (empty($lastRun)) {
+            $cronStatus = 'not_configured';
+            $cronMessage = $this->l('Cron job has never run. Please set up the cron job to process events automatically.');
+        } else {
+            $lastRunTime = strtotime($lastRun);
+            $timeSinceLastRun = time() - $lastRunTime;
+
+            if ($timeSinceLastRun < 600) { // Less than 10 minutes
+                $cronStatus = 'working';
+                $cronMessage = sprintf($this->l('Cron job is working correctly. Last run: %s ago.'), $this->formatTimeAgo($timeSinceLastRun));
+            } elseif ($timeSinceLastRun < 3600) { // Less than 1 hour
+                $cronStatus = 'warning';
+                $cronMessage = sprintf($this->l('Cron job may not be running frequently enough. Last run: %s ago.'), $this->formatTimeAgo($timeSinceLastRun));
+            } else {
+                $cronStatus = 'error';
+                $cronMessage = sprintf($this->l('Cron job appears to have stopped. Last run: %s ago.'), $this->formatTimeAgo($timeSinceLastRun));
+            }
+        }
+
+        $this->context->smarty->assign([
+            'cron_status' => $cronStatus,
+            'cron_message' => $cronMessage,
+            'cron_url' => $cronUrl,
+            'cron_token' => $cronToken,
+            'last_run' => $lastRun,
+            'realtime_enabled' => $realtimeEnabled,
+            'module_dir' => $this->_path,
+        ]);
+
+        return $this->display(__FILE__, 'views/templates/admin/cron_status.tpl');
+    }
+
+    /**
+     * Format time ago in human-readable format
+     */
+    protected function formatTimeAgo($seconds)
+    {
+        if ($seconds < 60) {
+            return sprintf($this->l('%d seconds'), $seconds);
+        } elseif ($seconds < 3600) {
+            $minutes = floor($seconds / 60);
+            return sprintf($this->l('%d minutes'), $minutes);
+        } elseif ($seconds < 86400) {
+            $hours = floor($seconds / 3600);
+            return sprintf($this->l('%d hours'), $hours);
+        } else {
+            $days = floor($seconds / 86400);
+            return sprintf($this->l('%d days'), $days);
         }
     }
 
@@ -637,6 +718,17 @@ class Ps_Esauti extends Module
                         'html_content' => '<h4>' . $this->l('Queue & Reliability') . '</h4>',
                     ],
                     [
+                        'type' => 'switch',
+                        'label' => $this->l('Real-Time Event Sending'),
+                        'name' => self::CONFIG_PREFIX . 'ESAUTI_REALTIME_SEND',
+                        'is_bool' => true,
+                        'values' => [
+                            ['id' => 'realtime_on', 'value' => 1, 'label' => $this->l('Enabled')],
+                            ['id' => 'realtime_off', 'value' => 0, 'label' => $this->l('Disabled')],
+                        ],
+                        'desc' => $this->l('When enabled, events are sent immediately to eSauti instead of being queued. Recommended only for low-traffic stores. Disable this if you experience checkout delays.'),
+                    ],
+                    [
                         'type' => 'text',
                         'label' => $this->l('Max Retry Attempts'),
                         'name' => self::CONFIG_PREFIX . 'ESAUTI_RETRY_MAX',
@@ -730,6 +822,7 @@ class Ps_Esauti extends Module
             'ESAUTI_REQUIRE_CONSENT_MARKETING',
             'ESAUTI_REQUIRE_CONSENT_ANALYTICS',
             'ESAUTI_DEFAULT_CONSENT',
+            'ESAUTI_REALTIME_SEND',
             'ESAUTI_RETRY_MAX',
             'ESAUTI_BATCH_SIZE',
             'ESAUTI_MAX_AGE_DAYS',
@@ -758,6 +851,50 @@ class Ps_Esauti extends Module
         return $this->display(__FILE__, 'views/templates/admin/queue.tpl');
     }
 
+    // ==================== EVENT HANDLING ====================
+
+    /**
+     * Handle event: queue or send in real-time based on configuration
+     */
+    protected function handleEvent(array $event, $eventType = 'event')
+    {
+        $realtimeEnabled = (bool)$this->getConfigValue('ESAUTI_REALTIME_SEND');
+
+        if ($realtimeEnabled) {
+            // Send immediately in real-time mode
+            try {
+                $dispatcher = new \PsEsauti\Service\Dispatcher($this);
+                $result = $dispatcher->sendEvent($event);
+
+                if ($result['success']) {
+                    $this->logger->info("Event sent in real-time: {$eventType}", [
+                        'event_id' => $event['event_id']
+                    ]);
+                } else {
+                    // If real-time send fails, queue it for retry
+                    $this->queueRepository->enqueue($event);
+                    $this->logger->warning("Real-time send failed, event queued: {$eventType}", [
+                        'event_id' => $event['event_id'],
+                        'error' => $result['error']
+                    ]);
+                }
+            } catch (Exception $e) {
+                // If exception occurs, queue it for retry
+                $this->queueRepository->enqueue($event);
+                $this->logger->error("Real-time send exception, event queued: {$eventType}", [
+                    'event_id' => $event['event_id'],
+                    'error' => $e->getMessage()
+                ]);
+            }
+        } else {
+            // Queue for cron processing
+            $this->queueRepository->enqueue($event);
+            $this->logger->debug("Event queued: {$eventType}", [
+                'event_id' => $event['event_id']
+            ]);
+        }
+    }
+
     // ==================== HOOKS ====================
 
     /**
@@ -772,10 +909,9 @@ class Ps_Esauti extends Module
         try {
             $order = $params['order'];
             $event = $this->eventBuilder->buildOrderEvent('order.created', $order);
-            $this->queueRepository->enqueue($event);
-            $this->logger->info('Order created event queued', ['order_id' => $order->id]);
+            $this->handleEvent($event, 'order.created');
         } catch (Exception $e) {
-            $this->logger->error('Failed to queue order.created event', ['error' => $e->getMessage()]);
+            $this->logger->error('Failed to handle order.created event', ['error' => $e->getMessage()]);
         }
     }
 
@@ -795,11 +931,10 @@ class Ps_Esauti extends Module
             $eventType = $this->mapOrderStatusToEvent($newOrderStatus->id);
             if ($eventType) {
                 $event = $this->eventBuilder->buildOrderEvent($eventType, $order);
-                $this->queueRepository->enqueue($event);
-                $this->logger->info("Order event queued: {$eventType}", ['order_id' => $order->id]);
+                $this->handleEvent($event, $eventType);
             }
         } catch (Exception $e) {
-            $this->logger->error('Failed to queue order status event', ['error' => $e->getMessage()]);
+            $this->logger->error('Failed to handle order status event', ['error' => $e->getMessage()]);
         }
     }
 
@@ -831,10 +966,9 @@ class Ps_Esauti extends Module
         try {
             $customer = $params['newCustomer'];
             $event = $this->eventBuilder->buildCustomerEvent('customer.created', $customer);
-            $this->queueRepository->enqueue($event);
-            $this->logger->info('Customer created event queued', ['customer_id' => $customer->id]);
+            $this->handleEvent($event, 'customer.created');
         } catch (Exception $e) {
-            $this->logger->error('Failed to queue customer.created event', ['error' => $e->getMessage()]);
+            $this->logger->error('Failed to handle customer.created event', ['error' => $e->getMessage()]);
         }
     }
 
@@ -850,10 +984,9 @@ class Ps_Esauti extends Module
         try {
             $customer = $params['customer'];
             $event = $this->eventBuilder->buildCustomerEvent('customer.updated', $customer);
-            $this->queueRepository->enqueue($event);
-            $this->logger->info('Customer updated event queued', ['customer_id' => $customer->id]);
+            $this->handleEvent($event, 'customer.updated');
         } catch (Exception $e) {
-            $this->logger->error('Failed to queue customer.updated event', ['error' => $e->getMessage()]);
+            $this->logger->error('Failed to handle customer.updated event', ['error' => $e->getMessage()]);
         }
     }
 
@@ -870,11 +1003,10 @@ class Ps_Esauti extends Module
             $cart = $params['cart'];
             if ($cart->nbProducts() > 0) {
                 $event = $this->eventBuilder->buildCartEvent('cart.updated', $cart);
-                $this->queueRepository->enqueue($event);
-                $this->logger->debug('Cart updated event queued', ['cart_id' => $cart->id]);
+                $this->handleEvent($event, 'cart.updated');
             }
         } catch (Exception $e) {
-            $this->logger->error('Failed to queue cart.updated event', ['error' => $e->getMessage()]);
+            $this->logger->error('Failed to handle cart.updated event', ['error' => $e->getMessage()]);
         }
     }
 

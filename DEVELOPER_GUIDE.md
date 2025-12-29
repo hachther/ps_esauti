@@ -81,8 +81,9 @@ All events follow this envelope structure:
 [
     'source' => 'prestashop',
     'source_version' => '1.0.0',
+    'event_name' => 'event.type',
+    'event_id' => 'unique-event-id',
     'store' => [...],
-    'event' => [...],
     'identity' => [...],
     'consent' => [...],
     'context' => [...],

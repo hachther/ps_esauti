@@ -38,6 +38,9 @@ try {
     $dispatcher = new \PsEsauti\Service\Dispatcher($module);
     $processed = $dispatcher->processQueue();
 
+    // Record successful cron execution
+    Configuration::updateValue('PS_ESAUTI_CRON_LAST_RUN', date('Y-m-d H:i:s'));
+
     header('Content-Type: application/json');
     echo json_encode([
         'success' => true,
