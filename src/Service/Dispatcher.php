@@ -127,12 +127,12 @@ class Dispatcher
     {
         $baseUrl = rtrim($this->module->getConfigValue('ESAUTI_BASE_URL'), '/');
         $token = $this->module->getConfigValue('ESAUTI_API_KEY');
-        $endpoint = $baseUrl . '/api/integrations/prestashop/events';
+        $endpoint = $baseUrl . '/api/v1/inbound/events';
 
         try {
             $response = $this->httpClient->post($endpoint, [
                 'headers' => [
-                    'Authorization' => 'Bearer ' . $token,
+                    'X-eSauti-Api-Key' => $token,
                     'Content-Type' => 'application/json',
                     'X-eSauti-Source' => 'prestashop',
                     'X-eSauti-Version' => \Ps_Esauti::VERSION,

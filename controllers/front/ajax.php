@@ -4,6 +4,8 @@
  * Handles front-office AJAX tracking requests
  */
 
+use ToolsCore as Tools;
+
 class Ps_EsautiAjaxModuleFrontController extends ModuleFrontController
 {
     public function initContent()

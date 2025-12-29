@@ -14,6 +14,7 @@ use Product;
 use Configuration;
 use Currency;
 use Language;
+use ToolsCore as Tools;
 
 class EventBuilder
 {
